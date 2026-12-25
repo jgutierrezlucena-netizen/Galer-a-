@@ -26,9 +26,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Decode release keystore
+      - name: Decode release keystore and detect alias
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
@@ -38,11 +39,18 @@ jobs:
             exit 1
           fi
 
+          DETECTED_ALIAS=$(keytool -J-Duser.language=en -list -keystore my-upload-key.jks -storepass "$STORE_PASSWORD" | grep "PrivateKeyEntry" | head -n 1 | cut -d',' -f1 | xargs)
+          if [ -n "$DETECTED_ALIAS" ]; then
+            echo "KEY_ALIAS=$DETECTED_ALIAS" >> "$GITHUB_ENV"
+            echo "Alias detectado automáticamente correctamente."
+          else
+            echo "No se pudo detectar el alias automáticamente; se usará el secreto KEY_ALIAS."
+          fi
+
       - name: Build Release APK
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           APP_VERSION_CODE: ${{ github.run_number }}
           APP_VERSION_NAME: 1.0.${{ github.run_number }}
