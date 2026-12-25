@@ -31,15 +31,15 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > app/release.jks
-            echo "Keystore decodificado en app/release.jks"
+            echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+            echo "Keystore decodificado en my-upload-key.jks"
           else
             echo "Aviso: KEYSTORE_BASE64 está vacío."
           fi
 
       - name: Build Release APK
         env:
-          KEYSTORE_FILE: release.jks
+          KEYSTORE_FILE: my-upload-key.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
