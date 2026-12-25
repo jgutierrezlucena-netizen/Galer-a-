@@ -34,32 +34,25 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
             echo "Keystore decodificado en my-upload-key.jks"
           else
-            echo "Aviso: KEYSTORE_BASE64 está vacío."
+            echo "Error: KEYSTORE_BASE64 está vacío."
+            exit 1
           fi
 
       - name: Build Release APK
         env:
-          KEYSTORE_FILE: my-upload-key.jks
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: 1.0.${{ github.run_number }}
+          APP_VERSION_CODE: ${{ github.run_number }}
+          APP_VERSION_NAME: 1.0.${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease \
-            -PVERSION_CODE="$VERSION_CODE" \
-            -PVERSION_NAME="$VERSION_NAME" \
-            --no-daemon
+          ./gradlew assembleRelease --no-daemon
 
       - name: Prepare APK file
         run: |
           mkdir -p out
-          if [ -f "app/build/outputs/apk/release/app-release.apk" ]; then
-            cp app/build/outputs/apk/release/app-release.apk "out/Galeria-v1.0.${{ github.run_number }}.apk"
-          elif [ -f "app/build/outputs/apk/release/app-release-unsigned.apk" ]; then
-            cp app/build/outputs/apk/release/app-release-unsigned.apk "out/Galeria-v1.0.${{ github.run_number }}-unsigned.apk"
-          fi
+          cp app/build/outputs/apk/release/app-release.apk "out/Galeria-v1.0.${{ github.run_number }}.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
