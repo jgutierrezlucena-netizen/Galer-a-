@@ -1,0 +1,6 @@
+{
+  "name": "Galería",
+  "description": "Galería moderna estilo Hello UI / Material You para Android con lectura real de MediaStore, álbumes automáticos, búsqueda, visor con zoom, reproductor de video, sugerencias de limpieza y papelera.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
